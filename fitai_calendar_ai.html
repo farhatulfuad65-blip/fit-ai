@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitAI — সহজ ফিটনেস সহকারী</title>
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--ink:#17251e;--muted:#66766d;--green:#168653;--mint:#e6f5ec;--line:#e1e9e3;--dark:#10251a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:linear-gradient(120deg,#102d20,#168653);color:#fff;padding:26px max(18px,calc((100% - 1120px)/2)) 24px}
+.brand{font-weight:800;font-size:25px;letter-spacing:-.5px}.brand span{color:#a8f0c4}.tag{color:#d7f2e1;margin-top:4px}
+.wrap{max-width:1120px;margin:22px auto;padding:0 16px;display:grid;grid-template-columns:230px 1fr;gap:18px}
+nav,.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:17px}
+nav{padding:12px;height:max-content;position:sticky;top:14px}
+nav button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:14px 12px;border-radius:11px;color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;margin:3px 0;min-height:48px}
+nav button.active,nav button:hover{background:var(--mint);color:var(--green)}
+main{min-width:0}.panel{padding:22px;display:none}.panel.active{display:block}
+h1{font-size:25px;margin:0 0 5px;letter-spacing:-.5px}h2{font-size:18px;margin:0 0 12px}p{margin:5px 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.card{padding:17px}.stat{font-size:26px;font-weight:800;color:var(--green)}.muted{color:var(--muted);font-size:13px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #ccd9d0;border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
+button.primary{border:0;background:var(--green);color:#fff;border-radius:12px;padding:13px 18px;font-size:15px;font-weight:750;cursor:pointer;margin-top:14px;min-height:48px}
+button.secondary{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 12px;cursor:pointer}
+.pill{display:inline-block;background:var(--mint);color:#146d43;padding:4px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.chatlog{height:300px;overflow:auto;background:#f7faf8;border:1px solid var(--line);border-radius:12px;padding:12px}
+.msg{padding:10px 12px;border-radius:12px;margin:8px 0;max-width:88%;white-space:pre-wrap}.bot{background:#e8f4ec}.user{background:#dcecff;margin-left:auto}
+.row{display:flex;gap:8px;align-items:end}.row>*{flex:1}
+.notice{background:#fff8e6;border:1px solid #f0dfb1;color:#66501b;padding:12px;border-radius:12px;margin-top:14px;font-size:13px}
+.check{display:flex;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.check input{width:auto}
+footer{max-width:1120px;margin:0 auto;padding:0 16px 28px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr;margin-top:12px}nav{position:static;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}nav button{text-align:center;font-size:12px;padding:9px 4px}.grid{grid-template-columns:1fr}.panel{padding:17px}header{padding:20px 16px}}
+
+/* Responsive layout: desktop, tablet and mobile */
+@media (min-width: 1100px) {
+  .wrap { max-width: 1240px; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; }
+  nav { position: sticky; top: 18px; }
+  .panel { padding: 28px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  header { padding-top: 30px; padding-bottom: 28px; }
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  .wrap { grid-template-columns: 190px minmax(0, 1fr); gap: 14px; }
+  nav { position: sticky; top: 12px; }
+  nav button { font-size: 13px; padding: 11px 8px; }
+  .panel { padding: 18px; }
+}
+@media (max-width: 760px) {
+  body { font-size: 15px; }
+  header { padding: 18px 14px; }
+  .brand { font-size: 23px; }
+  .wrap { display: flex; flex-direction: column; gap: 12px; margin: 12px auto; padding: 0 12px; }
+  nav {
+    position: sticky; top: 0; z-index: 20;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px; padding: 8px; box-shadow: 0 3px 12px rgba(16,37,26,.08);
+  }
+  nav button {
+    text-align: center; font-size: 13px; line-height: 1.25;
+    padding: 10px 6px; min-height: 44px; margin: 0;
+    overflow-wrap: anywhere;
+  }
+  main { width: 100%; }
+  .panel { padding: 15px; border-radius: 14px; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 17px; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 11px; margin-top: 12px; }
+  .card { padding: 14px; border-radius: 14px; }
+  .row { flex-wrap: wrap; align-items: stretch; }
+  .row > * { min-width: 0; }
+  input, select, textarea { min-height: 44px; font-size: 16px; }
+  button.primary, button.secondary { min-height: 46px; }
+  .chatlog { height: 260px; }
+  footer { padding: 0 12px 22px; }
+}
+@media (max-width: 380px) {
+  nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  nav button { font-size: 12px; padding: 9px 4px; }
+  .panel { padding: 12px; }
+  .card { padding: 12px; }
+}
+
+@media(max-width:520px){#calendarGrid{gap:3px!important}#calendarGrid button{min-height:38px!important;font-size:12px!important;padding:2px!important}}\n</style>
+</head>
+<body>
+<header><div class="brand">Fit<span>AI</span> <small style="font-size:12px;font-weight:600">BETA</small></div><div class="tag">সহজ ব্যায়াম, খাবার ও দৈনিক অভ্যাসের সঙ্গী</div></header>
+<div class="wrap">
+<nav>
+<button class="active" data-tab="home">⌂ হোম</button>
+<button data-tab="workout">✦ ব্যায়াম</button>
+<button data-tab="daily">✓ আজকের কাজ</button>
+<button data-tab="calendar">📅 ক্যালেন্ডার</button>
+<button data-tab="food">♡ খাবার</button>
+<button data-tab="progress">▥ অগ্রগতি</button>
+<button data-tab="profile">♙ প্রোফাইল</button>
+<button data-tab="chat">✉ সাহায্য</button>
+</nav>
+<main>
+<section class="panel active" id="home">
+<h1>FitAI-তে স্বাগতম</h1><p>শুরু করতে নিচের একটি বাটনে চাপ দাও। নিজের সুবিধামতো ধীরে এগোও।</p>
+<div class="grid">
+<div class="card"><h2>১. আজকের ব্যায়াম</h2><p>সহজ ব্যায়াম ও বিশ্রামের নির্দেশনা দেখো।</p><button class="primary quick-tab" data-open-tab="workout">ব্যায়াম দেখুন</button></div>
+<div class="card"><h2>২. কাজ শেষ হলে টিক দাও</h2><p>আজ কী কী করলে, তা চিহ্নিত করো।</p><button class="primary quick-tab" data-open-tab="daily">আজকের কাজ খুলুন</button></div>
+</div>
+<div class="grid">
+<div class="card"><div class="muted">TODAY'S MOVEMENT</div><div class="stat">20–30 min</div><p>Gentle activity goal</p></div>
+<div class="card"><div class="muted">YOUR PLAN</div><div class="stat" id="homeGoal">Balanced</div><p>Based on your selected focus</p></div>
+<div class="card"><h2>Today's simple routine</h2><div class="item">🚶 Easy walk — 10 minutes</div><div class="item">🧘 Gentle stretching — 5 minutes</div><div class="item">🪑 Chair squats or sit-to-stands — 5 minutes, only if comfortable</div></div>
+<div class="card"><h2>Healthy habit</h2><p>Eat regular balanced meals, drink water through the day, and get enough sleep.</p><span class="pill">Consistency over perfection</span></div>
+</div>
+<div class="notice">This starter app provides general wellness ideas, not medical advice. If you are under 18, involve a parent/guardian and a qualified health professional for personal weight or training concerns.</div>
+</section>
+<section class="panel" id="profile">
+<h1>তোমার প্রোফাইল</h1><p>ইচ্ছা হলে তথ্য দাও। সব তথ্য দেওয়া বাধ্যতামূলক নয়।</p>
+<div class="grid">
+<div><label>নাম (ইচ্ছা হলে)</label><input id="name" placeholder="Your name"></div>
+<div><label>বয়স</label><input id="age" type="number" min="1" max="100" placeholder="Age"></div>
+<div><label>লিঙ্গ (ইচ্ছা হলে)</label><select id="gender"><option value="">Choose</option><option>Male</option><option>Female</option><option>Prefer not to say</option></select></div>
+<div><label>উচ্চতা (সেমি, ইচ্ছা হলে)</label><input id="height" type="number" min="50" max="250" placeholder="e.g. 160"></div>
+<div><label>ওজন (কেজি, ইচ্ছা হলে)</label><input id="weight" type="number" min="10" max="300" placeholder="e.g. 55"></div>
+<div><label>তোমার পছন্দ</label><select id="focus"><option>General fitness</option><option>Strength and coordination</option><option>Flexibility and mobility</option><option>Enjoyable daily movement</option></select></div>
+</div>
+<button class="primary" id="saveProfile">তথ্য সেভ করো</button><span id="saved" class="muted" style="margin-left:10px"></span>
+<div class="notice">Gender is optional and does not determine what exercises you can do. Age, comfort, experience and any health guidance matter more. Height and weight are optional; FitAI does not label your body or set weight-loss targets.</div>
+</section>
+<section class="panel" id="workout">
+<h1>আজকের ব্যায়াম</h1><p>যেটা আরামদায়ক লাগে সেটাই বেছে নাও। ব্যথা বা মাথা ঘুরলে থেমে যাও।</p>
+<div class="grid">
+<div class="card"><h2>Warm-up · 5 min</h2><div class="item">Easy marching in place</div><div class="item">Shoulder rolls</div><div class="item">Gentle ankle circles</div></div>
+<div class="card"><h2>Strength & balance · 10 min</h2><div class="item">Chair sit-to-stands</div><div class="item">Wall push-ups</div><div class="item">Standing heel raises</div></div>
+<div class="card"><h2>💪 Push-up Squad</h2><p>Choose the variation that feels comfortable. Keep movements controlled and take breaks whenever needed.</p><div class="item"><strong>1. Wall push-up</strong><br><span class="muted">Beginner-friendly option. Stand facing a wall, place your hands on it, and gently bend and straighten your elbows.</span></div><div class="item"><strong>2. Knee push-up</strong><br><span class="muted">A floor-based option. Keep your body aligned from your knees to your head and move only as far as feels comfortable.</span></div><div class="item"><strong>3. Regular push-up</strong><br><span class="muted">For when you are comfortable with the movement. Keep your body steady and use a controlled range.</span></div><p class="muted">There is no required number. Start with the easiest comfortable version, focus on good form, and stop if you feel pain, dizziness, or unwell.</p></div>
+<div class="card"><h2>Cool-down · 5 min</h2><div class="item">Slow walking</div><div class="item">Gentle calf and shoulder stretches</div></div>
+<div class="card"><h2>Recovery</h2><p>Take breaks when needed. Alternate activity days with easier days. Sleep and recovery are part of fitness.</p></div>
+<div class="card" id="workoutTimer">
+  <h2>⏱️ Workout Timer</h2>
+  <p>Use this timer to pace a comfortable session. You can pause or stop at any time.</p>
+  <label for="timerPhase">Session section</label>
+  <select id="timerPhase">
+    <option value="300">Warm-up · 5 minutes</option>
+    <option value="600">Strength & balance · 10 minutes</option>
+    <option value="300">Cool-down · 5 minutes</option>
+  </select>
+  <div class="stat" id="timerDisplay" aria-live="polite">05:00</div>
+  <div class="row">
+    <button class="primary" id="timerStart" style="margin:0">Start</button>
+    <button class="secondary" id="timerPause">Pause</button>
+    <button class="secondary" id="timerReset">Reset</button>
+  </div>
+  <p class="muted" id="timerStatus" aria-live="polite">Choose a section and press Start.</p>
+</div>
+
+</div>
+
+<div class="card" style="margin-top:14px" id="exerciseGuide">
+<h2>📚 Exercise Guide / ব্যায়াম শেখার গাইড</h2>
+<p>ধীরে শিখো, আরামদায়ক ব্যায়াম বেছে নাও এবং ব্যথা বা মাথা ঘোরা হলে থেমে যাও।</p>
+<div class="grid">
+<div class="card"><div style="font-size:42px;text-align:center">🧍</div><h2>Wall Push-up</h2><p>দেয়ালের দিকে মুখ করে হাত বুকের উচ্চতায় রাখো। কনুই ধীরে ভাঁজ করে আবার সোজা করো।</p><a href="https://www.youtube.com/results?search_query=wall+push+up+proper+form+beginner" target="_blank" rel="noopener">Beginner video ↗</a></div>
+<div class="card"><div style="font-size:42px;text-align:center">🙇</div><h2>Knee Push-up</h2><p>ম্যাটের ওপর হাঁটু রেখে শরীর স্থির রাখো এবং ধীরে নড়াচড়া করো।</p><a href="https://www.youtube.com/results?search_query=knee+push+up+proper+form+beginner" target="_blank" rel="noopener">Beginner video ↗</a></div>
+<div class="card"><div style="font-size:42px;text-align:center">💪</div><h2>Regular Push-up</h2><p>শরীর স্থির রাখো, কনুই নিয়ন্ত্রণে রাখো। সহজ ভ্যারিয়েশন আরামদায়ক হলেই চেষ্টা করো।</p><a href="https://www.youtube.com/results?search_query=push+up+proper+form+beginner" target="_blank" rel="noopener">Beginner video ↗</a></div>
+<div class="card"><div style="font-size:42px;text-align:center">🚶</div><h2>Gentle Warm-up</h2><p>ধীরে হাঁটো বা একই জায়গায় মার্চ করো। প্রয়োজন হলে বিরতি নাও।</p><a href="https://www.youtube.com/results?search_query=beginner+gentle+warm+up+marching+in+place" target="_blank" rel="noopener">Warm-up video ↗</a></div>
+</div>
+<div class="notice">ভিডিও লিংক YouTube-এর সার্চ ফলাফল খুলবে। যোগ্য প্রশিক্ষকের beginner-friendly ভিডিও বেছে নিও।</div>
+</div>
+<div class="notice">This is a gentle starter routine, not an individualized prescription. Ask a qualified coach or healthcare professional before starting strenuous training, especially if you have an injury or health condition.</div>
+</section>
+<section class="panel" id="food">
+<h1>সহজ খাবারের ধারণা</h1><p>নিয়মিত ও সুষম খাবার খাও। নিজের পছন্দ ও প্রয়োজন অনুযায়ী বেছে নাও।</p>
+<div class="grid">
+<div class="card"><h2>Breakfast</h2><p>Egg or dal, roti or rice, and a fruit; or yogurt with fruit and oats.</p></div>
+<div class="card"><h2>Lunch</h2><p>Rice, fish or lentils, cooked vegetables and water.</p></div>
+<div class="card"><h2>Snack</h2><p>Seasonal fruit, yogurt, roasted chickpeas or nuts if safe for you.</p></div>
+<div class="card"><h2>Dinner</h2><p>Rice or roti with vegetables and a protein food such as fish, egg, beans or dal.</p></div>
+</div>
+<div class="notice">No calorie limits, fasting plans or rapid weight-change promises. If you have food allergies, a medical condition or concerns about eating, ask a qualified health professional.</div>
+</section>
+<section class="panel" id="chat">
+<h1>সহজ সাহায্য</h1><p>Offline Coach Demo · Live AI service is not connected. বাংলা ও English-এ সাধারণ পরামর্শ।</p>
+<div class="chatlog" id="chatlog"><div class="msg bot">Hello! I can share general, gentle fitness and balanced-food ideas. Ask me for a beginner routine, a warm-up, or meal ideas.</div></div>
+<div class="row" style="margin-top:10px"><input id="chatInput" placeholder="Ask about exercise or healthy meals…"><button class="primary" id="send" style="margin:0;flex:0 0 auto">Send</button></div>
+<div class="notice">To make this a real AI chat, an AI model/API and secure backend must be connected. This demo does not pretend to be ChatGPT and will not send your profile to an external service.</div>
+</section>
+<section class="panel" id="daily">
+<h1>আজকের কাজ</h1><p>যা করেছ, পাশে টিক দাও। শেষে রিপোর্ট দেখো।</p>
+<div class="card" style="margin-top:15px">
+<h2>Today's training checklist</h2>
+<label class="check"><input type="checkbox" class="daily-task" data-task="Warm-up"> Warm-up</label>
+<label class="check"><input type="checkbox" class="daily-task" data-task="Main workout"> Main workout / planned movement</label>
+<label class="check"><input type="checkbox" class="daily-task" data-task="Push-up Squad"> Push-up Squad (comfortable variation, if planned)</label>
+<label class="check"><input type="checkbox" class="daily-task" data-task="Cool-down"> Cool-down / stretching</label>
+<label class="check"><input type="checkbox" class="daily-task" data-task="Balanced meals"> Balanced meals</label>
+<label class="check"><input type="checkbox" class="daily-task" data-task="Water breaks"> Water breaks</label>
+<label class="check"><input type="checkbox" class="daily-task" data-task="Rest"> Rest and recovery</label>
+<p id="dailySummary" class="muted" style="margin-top:12px">No check-in yet.</p>
+<button class="primary" id="dailyReport">Show today's report</button>
+</div>
+<div class="card" style="margin-top:14px">
+<h2>Training reminder</h2>
+<p>Choose a reminder time. Keep FitAI open in a browser tab to receive an on-screen/browser notification.</p>
+<label>Reminder time</label><input id="reminderTime" type="time" value="18:00">
+<button class="primary" id="enableReminder">রিমাইন্ডার চালু করো</button>
+<span id="reminderStatus" class="muted" style="margin-left:8px"></span>
+</div>
+<div class="notice">Reminder limitations: browser notifications require permission and usually work only while this page is open. Reliable reminders when the app is closed require a hosted app with push notifications.</div>
+</section>
+
+<section class="panel" id="calendar">
+<h1>📅 তোমার ফিটনেস ক্যালেন্ডার</h1>
+<p>কোন দিনে কী করেছ, ক্যালেন্ডারে দেখে নাও। সব তথ্য এই ডিভাইসের ব্রাউজারে সেভ থাকবে।</p>
+<div class="card" style="margin-top:14px">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+  <button class="secondary" id="calPrev" type="button">← আগের মাস</button>
+  <h2 id="calMonth" style="margin:0">মাস</h2>
+  <button class="secondary" id="calNext" type="button">পরের মাস →</button>
+ </div>
+ <div id="calendarGrid" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px"></div>
+ <p class="muted" style="margin:12px 0 0">চিহ্ন: <b>●</b> = ঐ দিনে কিছু কাজ টিক দিয়েছো। তারিখে চাপ দিলে বিস্তারিত দেখাবে।</p>
+</div>
+<div class="card" style="margin-top:14px">
+ <h2 id="selectedDateTitle">দিনের রিপোর্ট</h2>
+ <p id="selectedDateReport" class="muted">ক্যালেন্ডার থেকে একটি দিন বেছে নাও।</p>
+</div>
+<div class="card" style="margin-top:14px">
+ <h2>🤖 AI Coach-এর সাপ্তাহিক পরামর্শ</h2>
+ <p>প্রতিদিন একই কঠিন ব্যায়াম নয়—আরাম, বিশ্রাম ও নিজের সক্ষমতা অনুযায়ী চলবে।</p>
+ <div id="weeklyAdvice" class="muted"></div>
+ <p class="notice">এটি অ্যাপের ভেতরের অফলাইন গাইড, লাইভ AI নয়। অসুস্থতা, ব্যথা বা বিশেষ স্বাস্থ্য-প্রয়োজনে অভিভাবক ও যোগ্য স্বাস্থ্য-পেশাজীবীর পরামর্শ নাও।</p>
+</div>
+</section>
+
+<section class="panel" id="progress">
+<h1>তোমার অগ্রগতি</h1><p>নিয়মিত ভালো অভ্যাসের হিসাব রাখো।</p>
+<div class="card" style="margin-top:15px"><h2>Today's habits</h2>
+<label class="check"><input type="checkbox" class="habit"> I did some enjoyable movement</label>
+<label class="check"><input type="checkbox" class="habit"> I took breaks when needed</label>
+<label class="check"><input type="checkbox" class="habit"> I ate regular, balanced meals</label>
+<label class="check"><input type="checkbox" class="habit"> I drank water through the day</label>
+<label class="check"><input type="checkbox" class="habit"> I made time to rest</label>
+<p id="habitCount" class="muted">0 of 5 habits completed</p></div>
+<button class="secondary" id="resetHabits">Reset today's checklist</button>
+<div class="card" style="margin-top:14px" id="advancedDashboard">
+<h2>📊 Progress Dashboard</h2><p>গত ৭ দিনের চেক-ইন। এখানে অভ্যাসের ধারাবাহিকতা দেখা যায়, শরীরের মাপ নয়।</p>
+<div class="stat" id="dashboardDays">0/7 days</div>
+<div id="dashboardBars" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;align-items:end;height:105px;margin-top:12px"></div>
+<p id="dashboardTip" class="muted">দৈনিক চেক-ইন করলে এখানে দেখা যাবে।</p>
+</div>
+
+<div class="card" style="margin-top:14px">
+  <h2>📅 This Week's Activity</h2>
+  <p>See how many days you checked in. Rest days are part of a healthy routine too.</p>
+  <div class="stat" id="weeklyCount">0 days</div>
+  <div id="weeklyList" class="muted">Your completed daily check-ins will appear here.</div>
+</div>
+
+</section>
+</main>
+</div>
+<footer>FitAI · মোবাইল, ট্যাবলেট ও কম্পিউটারে ব্যবহারযোগ্য · তোমার তথ্য এই ব্রাউজারেই থাকে। এটি চিকিৎসাসেবা নয়।</footer>
+<script>
+const tabs=document.querySelectorAll('nav button');
+tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')}));
+const fields=['name','age','gender','height','weight','focus'];
+function load(){try{const p=JSON.parse(localStorage.getItem('fitai-profile')||'{}');fields.forEach(k=>{if(p[k]!==undefined)document.getElementById(k).value=p[k]})}catch(e){}}
+document.getElementById('saveProfile').onclick=()=>{const p={};fields.forEach(k=>p[k]=document.getElementById(k).value);localStorage.setItem('fitai-profile',JSON.stringify(p));document.getElementById('saved').textContent='Saved on this device';document.getElementById('homeGoal').textContent=p.focus||'Balanced'};
+load();
+const log=document.getElementById('chatlog'),inp=document.getElementById('chatInput');
+function reply(q){const s=q.toLowerCase();if(s.includes('routine')||s.includes('workout')||s.includes('exercise')||s.includes('ব্যায়াম')||s.includes('ওয়ার্কআউট'))return 'সহজভাবে শুরু করো: কয়েক মিনিট ধীরে হাঁটা বা জায়গায় মার্চ করে ওয়ার্ম-আপ, তারপর আরামদায়ক হাঁটা বা সহজ ব্যায়াম, শেষে হালকা স্ট্রেচিং। বিরতি নাও এবং ব্যথা, মাথা ঘোরা বা অসুস্থ লাগলে থেমে যাও।';if(s.includes('food')||s.includes('eat')||s.includes('meal')||s.includes('খাবার'))return 'নিয়মিত সুষম খাবার খাও। ভাত বা রুটি, ডাল/মাছ/ডিমের মতো প্রোটিন, শাকসবজি এবং ফল রাখতে পারো। পানি পান করো এবং খাবার বাদ দিও না।';if(s.includes('muscle')||s.includes('strength')||s.includes('push')||s.includes('শক্তি')||s.includes('পুশ'))return 'শুরুতে দেয়ালে পুশ-আপ, চেয়ার থেকে ধীরে ওঠা-বসা এবং হিল রেইজের মতো সহজ মুভমেন্ট বেছে নাও। সঠিক ভঙ্গি, আরাম এবং বিশ্রামকে গুরুত্ব দাও।';if(s.includes('weight')||s.includes('lose')||s.includes('gain')||s.includes('ওজন'))return 'আমি ওজন কমানো বা বাড়ানোর লক্ষ্য নির্ধারণ করি না। বেড়ে ওঠার বয়সে শরীরের প্রয়োজন আলাদা হয়। এ বিষয়ে অভিভাবক ও যোগ্য স্বাস্থ্য-পেশাজীবীর সঙ্গে কথা বলো।';if(s.includes('rest')||s.includes('recovery')||s.includes('বিশ্রাম'))return 'বিশ্রামও ফিটনেসের অংশ। ক্লান্ত লাগলে বিরতি নাও, পর্যাপ্ত ঘুমাও এবং প্রতিদিন কঠিন ব্যায়াম করার দরকার নেই।';return 'আমি সাধারণ ব্যায়াম, ওয়ার্ম-আপ, বিশ্রাম ও সুষম খাবার নিয়ে সাহায্য করতে পারি। প্রশ্নটি বাংলায় বা English-এ লিখতে পারো।'}
+function send(){const q=inp.value.trim();if(!q)return;const u=document.createElement('div');u.className='msg user';u.textContent=q;log.appendChild(u);const a=document.createElement('div');a.className='msg bot';a.textContent=reply(q);log.appendChild(a);inp.value='';log.scrollTop=log.scrollHeight}
+document.getElementById('send').onclick=send;inp.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+// Daily check-in is stored separately for each calendar day on this device.
+const dailyTasks=[...document.querySelectorAll('.daily-task')];
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function loadDaily(){try{const d=JSON.parse(localStorage.getItem('fitai-daily-'+todayKey())||'{}');dailyTasks.forEach(x=>x.checked=!!d[x.dataset.task])}catch(e){}}
+function saveDaily(){const d={};dailyTasks.forEach(x=>d[x.dataset.task]=x.checked);localStorage.setItem('fitai-daily-'+todayKey(),JSON.stringify(d));renderWeeklyActivity();if(typeof renderCalendar==='function')renderCalendar();}
+dailyTasks.forEach(x=>x.addEventListener('change',saveDaily));loadDaily();
+function makeDailyReport(){const done=dailyTasks.filter(x=>x.checked).map(x=>x.dataset.task);const pending=dailyTasks.filter(x=>!x.checked).map(x=>x.dataset.task);const line=done.length+' of '+dailyTasks.length+' items completed today.';const details='Done: '+(done.join(', ')||'Nothing checked yet')+'. Still pending: '+(pending.join(', ')||'Nothing — all items checked')+'.';document.getElementById('dailySummary').textContent=line+' '+details;}
+document.getElementById('dailyReport').onclick=makeDailyReport;makeDailyReport();
+const reminderInput=document.getElementById('reminderTime'), reminderStatus=document.getElementById('reminderStatus');
+reminderInput.value=localStorage.getItem('fitai-reminder-time')||'18:00';
+document.getElementById('enableReminder').onclick=async()=>{localStorage.setItem('fitai-reminder-time',reminderInput.value);if(!('Notification' in window)){reminderStatus.textContent='Notifications are not supported in this browser.';return;}const permission=await Notification.requestPermission();reminderStatus.textContent=permission==='granted'?'Reminder enabled while FitAI is open.':'Notifications were not enabled.';};
+function checkReminder(){const t=localStorage.getItem('fitai-reminder-time');if(!t||!('Notification' in window)||Notification.permission!=='granted')return;const now=new Date(), hh=String(now.getHours()).padStart(2,'0'),mm=String(now.getMinutes()).padStart(2,'0'),key='fitai-reminded-'+todayKey();if(hh+':'+mm===t&&localStorage.getItem(key)!=='yes'){new Notification('FitAI training reminder',{body:'Time for your planned movement. Check today’s routine and choose a comfortable activity.'});localStorage.setItem(key,'yes');}}
+setInterval(checkReminder,15000);
+const habits=[...document.querySelectorAll('.habit')];function count(){const n=habits.filter(x=>x.checked).length;document.getElementById('habitCount').textContent=n+' of 5 habits completed';localStorage.setItem('fitai-habits',JSON.stringify(habits.map(x=>x.checked)))}try{const h=JSON.parse(localStorage.getItem('fitai-habits')||'[]');habits.forEach((x,i)=>x.checked=!!h[i])}catch(e){}habits.forEach(x=>x.addEventListener('change',count));count();document.getElementById('resetHabits').onclick=()=>{habits.forEach(x=>x.checked=false);count()};
+
+// Guided workout timer.
+let timerRemaining=300, timerInterval=null;
+const timerDisplay=document.getElementById('timerDisplay');
+const timerPhase=document.getElementById('timerPhase');
+const timerStatus=document.getElementById('timerStatus');
+function showTimer(){const m=Math.floor(timerRemaining/60),s=timerRemaining%60;timerDisplay.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+timerPhase.addEventListener('change',()=>{clearInterval(timerInterval);timerInterval=null;timerRemaining=Number(timerPhase.value);showTimer();timerStatus.textContent='Ready when you are.';});
+document.getElementById('timerStart').onclick=()=>{if(timerInterval)return;if(timerRemaining<=0){timerRemaining=Number(timerPhase.value);showTimer();}timerStatus.textContent='Timer running. Move at a comfortable pace.';timerInterval=setInterval(()=>{timerRemaining--;showTimer();if(timerRemaining<=0){clearInterval(timerInterval);timerInterval=null;timerStatus.textContent='Section complete. Take a break or choose another section.';}},1000);};
+document.getElementById('timerPause').onclick=()=>{if(timerInterval){clearInterval(timerInterval);timerInterval=null;timerStatus.textContent='Paused. Resume whenever you are ready.';}};
+document.getElementById('timerReset').onclick=()=>{clearInterval(timerInterval);timerInterval=null;timerRemaining=Number(timerPhase.value);showTimer();timerStatus.textContent='Timer reset.';};
+showTimer();
+
+// Weekly check-in history, stored only in this browser.
+function renderWeeklyActivity(){
+  const days=[];
+  const now=new Date();
+  for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');let data={};try{data=JSON.parse(localStorage.getItem('fitai-daily-'+key)||'{}')}catch(e){}const checked=Object.values(data).some(Boolean);days.push({label:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()],checked});}
+  const count=days.filter(x=>x.checked).length;
+  const countEl=document.getElementById('weeklyCount'),listEl=document.getElementById('weeklyList');
+  if(countEl)countEl.textContent=count+' of 7 days';
+  if(listEl)listEl.textContent=days.map(x=>x.label+': '+(x.checked?'Checked in':'No check-in')).join(' · ');
+}
+renderWeeklyActivity();
+
+
+function renderAdvancedDashboard(){
+ const days=[],now=new Date();
+ for(let i=6;i>=0;i--){
+  const d=new Date(now);d.setDate(now.getDate()-i);
+  const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  let data={};try{data=JSON.parse(localStorage.getItem('fitai-daily-'+key)||'{}')}catch(e){}
+  const total=Object.keys(data).length,done=Object.values(data).filter(Boolean).length;
+  days.push({label:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()],ratio:total?done/total:0,checked:done>0});
+ }
+ const count=days.filter(d=>d.checked).length;
+ const countEl=document.getElementById('dashboardDays'),bars=document.getElementById('dashboardBars'),tip=document.getElementById('dashboardTip');
+ if(countEl)countEl.textContent=count+'/7 days';
+ if(bars){bars.innerHTML='';days.forEach(d=>{const col=document.createElement('div');col.style.cssText='height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px';const bar=document.createElement('div');bar.style.cssText='width:100%;max-width:34px;min-height:5px;height:'+Math.max(5,d.ratio*75)+'px;background:'+(d.checked?'#168653':'#dce8df')+';border-radius:7px 7px 2px 2px';bar.title=d.label+': '+Math.round(d.ratio*100)+'%';const lab=document.createElement('span');lab.style.fontSize='11px';lab.textContent=d.label;col.append(bar,lab);bars.appendChild(col);});}
+ if(tip)tip.textContent=count===0?'এখনো কোনো দৈনিক চেক-ইন নেই। নিজের গতিতে শুরু করো।':count+' দিনে চেক-ইন হয়েছে। বিশ্রামের দিনও স্বাভাবিক ও গুরুত্বপূর্ণ।';
+}
+renderAdvancedDashboard();
+document.querySelectorAll('.daily-task').forEach(x=>x.addEventListener('change',renderAdvancedDashboard));
+
+
+// Monthly calendar: daily checklist history is read from this browser's local storage.
+let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let selectedCalendarDate = todayKey();
+const dateKey = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const bnMonths = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const bnDays = ['রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র','শনি'];
+function getDayData(key){try{return JSON.parse(localStorage.getItem('fitai-daily-'+key)||'{}')}catch(e){return {}}}
+function renderCalendar(){
+ const grid=document.getElementById('calendarGrid'); if(!grid)return;
+ document.getElementById('calMonth').textContent=bnMonths[calendarMonth.getMonth()]+' '+calendarMonth.getFullYear();
+ grid.innerHTML='';
+ bnDays.forEach(day=>{const h=document.createElement('div');h.textContent=day;h.style.cssText='text-align:center;font-weight:700;color:#66766d;padding:5px 0;font-size:12px';grid.appendChild(h)});
+ const first=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),1);
+ const offset=first.getDay(), total=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,0).getDate();
+ for(let i=0;i<offset;i++){const blank=document.createElement('div');grid.appendChild(blank)}
+ for(let n=1;n<=total;n++){
+  const d=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),n), key=dateKey(d), data=getDayData(key), done=Object.values(data).some(Boolean);
+  const b=document.createElement('button');b.type='button';b.textContent=n+(done?' •':'');
+  b.style.cssText='min-height:42px;border:1px solid '+(key===selectedCalendarDate?'#168653':'#e1e9e3')+';border-radius:10px;background:'+(key===selectedCalendarDate?'#e6f5ec':'#fff')+';color:#17251e;font-weight:'+(key===selectedCalendarDate?'800':'600')+';cursor:pointer;padding:4px;font-size:14px';
+  b.title=done?'এই দিনে চেক-ইন আছে':'এই দিনে চেক-ইন নেই';
+  b.onclick=()=>{selectedCalendarDate=key;renderCalendar();renderSelectedDate()};
+  grid.appendChild(b);
+ }
+ renderSelectedDate();
+}
+function renderSelectedDate(){
+ const data=getDayData(selectedCalendarDate), entries=Object.entries(data), done=entries.filter(x=>x[1]).map(x=>x[0]), pending=entries.filter(x=>!x[1]).map(x=>x[0]);
+ const title=document.getElementById('selectedDateTitle'),report=document.getElementById('selectedDateReport');
+ const d=new Date(selectedCalendarDate+'T12:00:00');
+ title.textContent=d.toLocaleDateString('bn-BD',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ report.textContent=entries.length===0?'এই দিনের কোনো চেক-ইন সেভ করা নেই।':('সম্পন্ন: '+(done.join(', ')||'কিছুই টিক দেওয়া হয়নি')+'. বাকি/টিক হয়নি: '+(pending.join(', ')||'সব টিক দেওয়া হয়েছে')+'.');
+}
+document.getElementById('calPrev').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()-1);renderCalendar()};
+document.getElementById('calNext').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()+1);renderCalendar()};
+renderCalendar();
+
+// Safe weekly activity suggestions: light, varied, and with recovery built in.
+function renderWeeklyAdvice(){
+ const plans=[
+  ['রবিবার','আরামদায়ক হাঁটা বা পছন্দের হালকা নড়াচড়া + ওয়ার্ম-আপ।'],
+  ['সোমবার','সহজ শক্তি ও ভারসাম্যের অনুশীলন—দেয়ালে পুশ-আপ বা চেয়ার থেকে ওঠা-বসা, যতটা আরামদায়ক।'],
+  ['মঙ্গলবার','হালকা হাঁটা, খেলাধুলা বা নমনীয়তার অনুশীলন।'],
+  ['বুধবার','বিশ্রাম অথবা খুব হালকা স্ট্রেচিং।'],
+  ['বৃহস্পতিবার','পছন্দের সহজ নড়াচড়া এবং আরামদায়ক শক্তির অনুশীলন।'],
+  ['শুক্রবার','হালকা হাঁটা, সাইকেল বা আনন্দদায়ক খেলাধুলা।'],
+  ['শনিবার','বিশ্রাম ও শরীরের অনুভূতি খেয়াল করা।']
+ ];
+ const box=document.getElementById('weeklyAdvice'); if(!box)return;
+ box.innerHTML='';
+ plans.forEach((p,i)=>{const row=document.createElement('p');row.style.margin='8px 0';const strong=document.createElement('b');strong.textContent=p[0]+': ';row.append(strong,document.createTextNode(p[1]));box.appendChild(row)});
+}
+renderWeeklyAdvice();
+
+let bengaliMode=false;
+const languageToggle=document.getElementById('languageToggle');
+const languagePairs=[
+ ['⌂ Dashboard','⌂ ড্যাশবোর্ড'],['♙ My Profile','♙ আমার প্রোফাইল'],['✦ Workout Plan','✦ ব্যায়াম পরিকল্পনা'],
+ ['♡ Food Planner','♡ খাবার পরিকল্পনা'],['✉ AI Coach','✉ এআই কোচ'],['▥ Progress','▥ অগ্রগতি'],['✓ Daily Check-in','✓ দৈনিক চেক-ইন']
+];
+if(languageToggle){languageToggle.onclick=()=>{
+ bengaliMode=!bengaliMode;document.documentElement.lang=bengaliMode?'bn':'en';
+ languageToggle.textContent=bengaliMode?'Show English':'বাংলা দেখুন';
+ document.querySelectorAll('nav button').forEach((b,i)=>{if(languagePairs[i])b.textContent=languagePairs[i][bengaliMode?1:0];});
+ const h=document.querySelector('#home h1'),p=document.querySelector('#home>p');
+ if(h)h.textContent=bengaliMode?'FitAI-তে স্বাগতম':'Welcome to FitAI';
+ if(p)p.textContent=bengaliMode?'নিজের গতিতে স্বাস্থ্যকর অভ্যাস গড়ে তোলো। কোনো চাপ বা অতিরিক্ত কঠিন পরিকল্পনা নয়।':'Build healthy habits at your own pace. No extreme plans, no pressure.';
+ const coach=document.querySelector('#chat h1');if(coach)coach.textContent=bengaliMode?'এআই ফিটনেস কোচ':'AI Fitness Coach';
+};}
+
+
+document.querySelectorAll('.quick-tab').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  const target=btn.dataset.openTab;
+  const navButton=document.querySelector('nav button[data-tab="'+target+'"]');
+  if(navButton)navButton.click();
+ });
+});
+
+</script>
+</body></html>
